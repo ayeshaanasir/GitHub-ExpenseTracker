@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fce4ec;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e91e63;
+    }
+
+    form {
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 350px;
+      margin: 20px auto;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #d81b60;
+    }
+
+    table {
+      width: 80%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #f2f2f2;
+    }
+
+    th {
+      background-color: #f8bbd0;
+    }
+
+    .total {
+      text-align: center;
+      font-weight: bold;
+      color: #880e4f;
+    }
+
+    .filter {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .reset-btn {
+      background-color: #ad1457;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1> Expense Tracker Dashboard</h1>
+
+  <form id="expenseForm">
+    <label>Description:</label>
+    <input type="text" id="desc" placeholder="e.g. Groceries">
+
+    <label>Amount:</label>
+    <input type="text" id="amount" placeholder="e.g. 1500">
+
+    <label>Category:</label>
+    <select id="category">
+      <option value="">Select Category</option>
+      <option value="Food">Food</option>
+      <option value="Transport">Transport</option>
+      <option value="Shopping">Shopping</option>
+      <option value="Bills">Bills</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <button type="button" onclick="addExpense()">Add Expense</button>
+    <button type="button" class="reset-btn" onclick="resetAll()">Reset All</button>
+  </form>
+
+  <div class="filter">
+    <label>Filter by Category: </label>
+    <select id="filterCategory" onchange="filterExpenses()">
+      <option value="All">All</option>
+      <option value="Food">Food</option>
+      <option value="Transport">Transport</option>
+      <option value="Shopping">Shopping</option>
+      <option value="Bills">Bills</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <table id="expenseTable">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <p class="total" id="totalExpenses">Total Expenses: Rs. 0</p>
+
+  <script>
+    function Expense(desc, amount, category) {
+      this.desc = desc;
+      this.amount = amount;
+      this.category = category;
+    }
+
+    var expenses = [];
+
+    function addExpense() {
+      try {
+        var descInput = document.getElementById("desc").value;
+        var amountInput = document.getElementById("amount").value;
+        var categoryInput = document.getElementById("category").value;
+
+        if (descInput === "" || categoryInput === "" || isNaN(amountInput) || amountInput === "") {
+          throw "Please fill all fields correctly!";
+        }
+
+        var expense = new Expense(descInput, parseFloat(amountInput), categoryInput);
+        expenses.push(expense);
+
+        document.getElementById("desc").value = "";
+        document.getElementById("amount").value = "";
+        document.getElementById("category").value = "";
+
+        displayExpenses();
+      } catch (error) {
+        alert("Error: " + error);
+      }
+    }
+
+    function displayExpenses() {
+      var tbody = document.querySelector("#expenseTable tbody");
+      tbody.innerHTML = "";
+      var total = 0;
+      var selectedCategory = document.getElementById("filterCategory").value;
+
+      for (var i = 0; i < expenses.length; i++) {
+        var exp = expenses[i];
+
+        if (selectedCategory !== "All" && exp.category !== selectedCategory) {
+          continue;
+        }
+
+        var row = document.createElement("tr");
+
+        var descCell = document.createElement("td");
+        var descText = document.createTextNode(exp.desc);
+        descCell.appendChild(descText);
+
+        var amountCell = document.createElement("td");
+        var amountText = document.createTextNode(exp.amount);
+        amountCell.appendChild(amountText);
+
+        var catCell = document.createElement("td");
+        var catText = document.createTextNode(exp.category);
+        catCell.appendChild(catText);
+
+        var actionCell = document.createElement("td");
+        var delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.onclick = (function(index) {
+          return function() {
+            deleteExpense(index);
+          };
+        })(i);
+        actionCell.appendChild(delBtn);
+
+        row.appendChild(descCell);
+        row.appendChild(amountCell);
+        row.appendChild(catCell);
+        row.appendChild(actionCell);
+
+        tbody.appendChild(row);
+
+        total += exp.amount;
+      }
+
+      document.getElementById("totalExpenses").textContent = "Total Expenses: Rs. " + total;
+    }
+
+    function deleteExpense(index) {
+      expenses.splice(index, 1);
+      displayExpenses();
+    }
+    function filterExpenses() {
+      displayExpenses();
+    }
+    function resetAll() {
+      expenses = [];
+      displayExpenses();
+    }
+  </script>
+</body>
+</html>
